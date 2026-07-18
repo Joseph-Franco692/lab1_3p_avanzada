@@ -35,4 +35,22 @@ class PedidoControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].cliente").value("Ana"));
     }
+
+    @Test
+    void should_create_pedido_end_to_end() throws Exception {
+        // Arrange
+        Pedido nuevo = new Pedido("Sofía", 60.0, "PENDIENTE");
+        given(pedidoService.crearPedido(org.mockito.ArgumentMatchers.any(Pedido.class)))
+                .willReturn(new Pedido(2L, "Sofía", 60.0, "PENDIENTE"));
+
+        // Act & Assert (Hacemos un POST enviando el objeto en formato JSON)
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post("/api/pedidos")
+                        .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
+                        .content("{\"cliente\":\"Sofía\",\"total\":60.0,\"estado\":\"PENDIENTE\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.cliente").value("Sofía"));
+    }
+
+
+
 }
